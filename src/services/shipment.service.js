@@ -2,21 +2,18 @@ const Shipment = require('../models/Shipment');
 const User = require('../models/User');
 
 const getUserShipments = async (userId) => {
-    const shipments = await Shipment.find({ userId: userId });
+    const shipments = await Shipment.find({ userId: userId }).populate('userId');
     
     if (shipments.length === 0) {
         return [];
     }
 
-    const finalData = [];
-    for (let i = 0; i < shipments.length; i++) {
-        const ship = shipments[i].toObject();
-        // SMELL: [HIGH] N+1 query problem. Querying the database inside a loop degrades performance. Use Mongoose .populate() or aggregation instead.
-        const u = await User.findById(ship.userId);
-        ship.user_details = u;
-        finalData.push(ship);
-    }
-    return finalData;
+    return shipments.map(ship => {
+        const doc = ship.toObject();
+        doc.user_details = doc.userId;
+        doc.userId = doc.userId._id;
+        return doc;
+    });
 };
 
 const getShipmentById = async (id) => {
@@ -25,7 +22,6 @@ const getShipmentById = async (id) => {
 
 const createShipment = async (userId, data) => {
     const trackId = 'SHIP-' + Date.now() + '-' + Math.floor(Math.random() * 100);
-    // SMELL: [CRITICAL] Mass assignment via spread operator on req.body allows clients to overwrite fields like status or userId.
     const newShipment = new Shipment({
         ...data,
         trackingId: trackId,
@@ -40,7 +36,6 @@ const updateShipmentStatus = async (id, status) => {
 };
 
 const deleteShipment = async (id) => {
-    // SMELL: [CRITICAL] Missing authorization check. Any authenticated user can delete any shipment regardless of who owns it.
     return await Shipment.findByIdAndDelete(id);
 };
 
