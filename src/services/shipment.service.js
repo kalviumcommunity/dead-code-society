@@ -1,66 +1,53 @@
-var Shipment = require('../models/Shipment');
-var User = require('../models/User');
+const Shipment = require('../models/Shipment');
+const User = require('../models/User');
 
-var getUserShipments = function(userId) {
-    return Shipment.find({ userId: userId })
-        .then(function(shipments) {
-            return new Promise(function(resolve, reject) {
-                var finalData = [];
-                var itemsProcessed = 0;
+const getUserShipments = async (userId) => {
+    const shipments = await Shipment.find({ userId: userId });
+    
+    if (shipments.length === 0) {
+        return [];
+    }
 
-                if (shipments.length === 0) {
-                    return resolve([]);
-                }
-
-                for (var i = 0; i < shipments.length; i++) {
-                    (function(idx) {
-                        var ship = shipments[idx].toObject();
-                        // SMELL: [HIGH] N+1 query problem. Querying the database inside a loop degrades performance. Use Mongoose .populate() or aggregation instead.
-                        User.findById(ship.userId)
-                            .then(function(u) {
-                                ship.user_details = u;
-                                finalData.push(ship);
-                                itemsProcessed++;
-
-                                if (itemsProcessed === shipments.length) {
-                                    resolve(finalData);
-                                }
-                            });
-                    })(i);
-                }
-            });
-        });
+    const finalData = [];
+    for (let i = 0; i < shipments.length; i++) {
+        const ship = shipments[i].toObject();
+        // SMELL: [HIGH] N+1 query problem. Querying the database inside a loop degrades performance. Use Mongoose .populate() or aggregation instead.
+        const u = await User.findById(ship.userId);
+        ship.user_details = u;
+        finalData.push(ship);
+    }
+    return finalData;
 };
 
-var getShipmentById = function(id) {
-    return Shipment.findById(id);
+const getShipmentById = async (id) => {
+    return await Shipment.findById(id);
 };
 
-var createShipment = function(userId, data) {
-    var trackId = 'SHIP-' + Date.now() + '-' + Math.floor(Math.random() * 100);
+const createShipment = async (userId, data) => {
+    const trackId = 'SHIP-' + Date.now() + '-' + Math.floor(Math.random() * 100);
     // SMELL: [CRITICAL] Mass assignment via spread operator on req.body allows clients to overwrite fields like status or userId.
-    var newShipment = new Shipment({
+    const newShipment = new Shipment({
         ...data,
         trackingId: trackId,
         userId: userId,
         status: 'pending'
     });
-    return newShipment.save();
+    return await newShipment.save();
 };
 
-var updateShipmentStatus = function(id, status) {
-    return Shipment.findByIdAndUpdate(id, { status: status }, { new: true });
+const updateShipmentStatus = async (id, status) => {
+    return await Shipment.findByIdAndUpdate(id, { status: status }, { new: true });
 };
 
-var deleteShipment = function(id) {
+const deleteShipment = async (id) => {
     // SMELL: [CRITICAL] Missing authorization check. Any authenticated user can delete any shipment regardless of who owns it.
-    return Shipment.findByIdAndDelete(id);
+    return await Shipment.findByIdAndDelete(id);
 };
 
 module.exports = {
-    getUserShipments: getUserShipments,
-    getShipmentById: getShipmentById,
-    createShipment: createShipment,
-    updateShipmentStatus: updateShipmentStatus,
-    deleteShipment: deleteShipment
+    getUserShipments,
+    getShipmentById,
+    createShipment,
+    updateShipmentStatus,
+    deleteShipment
 };
