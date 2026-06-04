@@ -1,11 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const shipmentController = require('../controllers/shipment.controller');
+const validate = require('../middlewares/validation.middleware');
+const { createShipmentSchema, updateStatusSchema } = require('../validators/shipment.validator');
 
 router.get('/', shipmentController.getShipments);
 router.get('/:id', shipmentController.getShipment);
-router.post('/', shipmentController.createShipment);
-router.patch('/:id/status', shipmentController.updateStatus);
+router.post('/', validate(createShipmentSchema), shipmentController.createShipment);
+router.patch('/:id/status', validate(updateStatusSchema), shipmentController.updateStatus);
 router.delete('/:id', shipmentController.deleteShipment);
 
 module.exports = router;
