@@ -1,6 +1,7 @@
 const shipmentService = require('../services/shipment.service');
+const { NotFoundError, UnauthorizedError } = require('../utils/errors.util');
 
-const getShipments = async (req, res) => {
+const getShipments = async (req, res, next) => {
     try {
         const finalData = await shipmentService.getUserShipments(req.user.id);
         if (finalData.length === 0) {
@@ -12,57 +13,52 @@ const getShipments = async (req, res) => {
             data: finalData
         });
     } catch (error) {
-        console.log(error);
-        res.json({ error: 'Fetch failed' });
+        next(error);
     }
 };
 
-const getShipment = async (req, res) => {
+const getShipment = async (req, res, next) => {
     try {
         const shipment = await shipmentService.getShipmentById(req.params.id);
         if (!shipment) {
-            return res.json({ error: 'Not found' });
+            throw new NotFoundError('Not found');
         }
         if (shipment.userId.toString() !== req.user.id && req.user.role !== 'admin') {
-            return res.json({ error: 'No access to this shipment' });
+            throw new UnauthorizedError('No access to this shipment');
         }
         res.json(shipment);
     } catch (error) {
-        res.json({ error: 'Error on findById' });
+        next(error);
     }
 };
 
-const createShipment = async (req, res) => {
+const createShipment = async (req, res, next) => {
     try {
         const saved = await shipmentService.createShipment(req.user.id, req.body);
-        res.json(saved);
+        res.status(201).json(saved);
     } catch (error) {
-        console.log('Error saving shipment');
-        res.json({ error: error.message || error });
+        next(error);
     }
 };
 
-const updateStatus = async (req, res) => {
-    if (req.body.status === 'delivered') {
-        if (req.user.role !== 'admin') {
-            return res.json({ error: 'Admins only can deliver' });
-        }
-    }
-
+const updateStatus = async (req, res, next) => {
     try {
+        if (req.body.status === 'delivered' && req.user.role !== 'admin') {
+            throw new UnauthorizedError('Admins only can deliver');
+        }
         const doc = await shipmentService.updateShipmentStatus(req.params.id, req.body.status);
         res.json(doc);
     } catch (error) {
-        res.json({ error: 'Update failed' });
+        next(error);
     }
 };
 
-const deleteShipment = async (req, res) => {
+const deleteShipment = async (req, res, next) => {
     try {
         await shipmentService.deleteShipment(req.params.id);
         res.json({ message: 'Deleted ' + req.params.id });
     } catch (error) {
-        res.json({ error: 'Delete error' });
+        next(error);
     }
 };
 

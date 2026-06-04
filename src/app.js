@@ -37,6 +37,13 @@ app.get('/', (req, res) => {
     res.json({ message: 'LogiTrack Backend running' });
 });
 
+app.use((err, req, res, next) => {
+    const statusCode = err.statusCode || 500;
+    res.status(statusCode).json({
+        error: err.message || 'Internal Server Error'
+    });
+});
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
     console.log('Server is alive on port ' + PORT);

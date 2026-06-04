@@ -1,11 +1,15 @@
 const userService = require('../services/user.service');
+const { NotFoundError } = require('../utils/errors.util');
 
-const getProfile = async (req, res) => {
+const getProfile = async (req, res, next) => {
     try {
         const user = await userService.getUserProfile(req.user.id);
+        if (!user) {
+            throw new NotFoundError('User not found');
+        }
         res.json(user);
     } catch (error) {
-        res.json({ error: 'Failed to fetch user' });
+        next(error);
     }
 };
 

@@ -1,6 +1,7 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
+const { UnauthorizedError, NotFoundError } = require('../utils/errors.util');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret123';
 
@@ -14,12 +15,12 @@ const registerUser = async (userData) => {
 const loginUser = async (email, password) => {
     const user = await User.findOne({ email: email });
     if (!user) {
-        return { error: 'No user found with that email' };
+        throw new NotFoundError('No user found with that email');
     }
     
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
-        return { error: 'Invalid credentials' };
+        throw new UnauthorizedError('Invalid credentials');
     }
 
     const token = jwt.sign(
