@@ -5,6 +5,11 @@ const { UnauthorizedError, NotFoundError } = require('../utils/errors.util');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret123';
 
+/**
+ * Registers a new user.
+ * @param {Object} userData - Data for the new user
+ * @returns {Promise<Object>} The created user
+ */
 const registerUser = async (userData) => {
     const data = { ...userData };
     data.password = await bcrypt.hash(data.password, 12);
@@ -12,6 +17,14 @@ const registerUser = async (userData) => {
     return await newUser.save();
 };
 
+/**
+ * Authenticates a user and returns a signed JWT.
+ * @param {string} email - User's email address
+ * @param {string} password - Plaintext password to verify
+ * @returns {Promise<{msg: string, token: string, data: Object}>} Authenticated user and JWT
+ * @throws {NotFoundError} If no user exists with the given email
+ * @throws {UnauthorizedError} If the password does not match
+ */
 const loginUser = async (email, password) => {
     const user = await User.findOne({ email: email });
     if (!user) {

@@ -1,3 +1,8 @@
+/**
+ * Express middleware to validate request bodies against a Joi schema.
+ * @param {import('joi').ObjectSchema} schema - The Joi schema to validate against
+ * @returns {Function} Express middleware function
+ */
 const validate = (schema) => {
     return (req, res, next) => {
         const { error, value } = schema.validate(req.body, { abortEarly: false, stripUnknown: true });
