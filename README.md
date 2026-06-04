@@ -1,57 +1,106 @@
-# 🚚 LogiTrack API v1.0.0-beta-final
+# LogiTrack Backend
 
-Welcome to the **LogiTrack** backend! This is the core API for our internal shipment tracking system. Built with Node.js and MongoDB to be fast and lightweight. 🚀
+LogiTrack is a comprehensive logistics and shipment tracking platform for small businesses. It provides a RESTful API to manage user authentication, profile data, and shipment tracking lifecycles.
 
-## 📦 What is LogiTrack?
-LogiTrack helps our logistics team manage shipments across the globe. It handles everything from user registration to real-time status updates and shipment management.
+## Architecture
 
-## 🛠 Features
-- 🔐 **Secure Auth**: Token-based authentication for all users.
-- 👤 **User Profiles**: Manage your account and roles.
-- 📦 **Shipment Tracking**: Create and track shipments with ease.
-- 🚫 **Role Management**: Admin-only routes for status changes.
-
-## 🚀 Getting Started
-Setting up the project is a breeze:
-
-### 1. Installation
-Clone the repo and install the dependencies:
-```bash
-npm install
+```text
+       +-------------------+
+       |   Client / UI     |
+       +---------+---------+
+                 | (REST API via HTTP)
+                 v
+       +-------------------+
+       |    Express.js     |
+       |   (Router/App)    |
+       +---------+---------+
+                 |
+       +---------+---------+
+       |   Middlewares     |
+       | (Auth, Joi Valid.)|
+       +---------+---------+
+                 |
+       +---------+---------+
+       |   Controllers     |
+       +---------+---------+
+                 |
+       +---------+---------+
+       |     Services      |
+       | (Business Logic)  |
+       +---------+---------+
+                 |
+       +---------+---------+
+       | Mongoose Models   |
+       +---------+---------+
+                 |
+                 v
+       +-------------------+
+       |     MongoDB       |
+       +-------------------+
 ```
 
-### 2. Start the Engine
-Run the development server:
-```bash
-npm run dev
-```
-Or start in production:
-```bash
-npm start
-```
+## Tech Stack
 
-## 📝 API Endpoints
-The following routes are available (all under `/api`):
+| Category | Technology |
+|---|---|
+| **Runtime** | Node.js |
+| **Framework** | Express.js |
+| **Database** | MongoDB (Mongoose ORM) |
+| **Authentication** | JSON Web Tokens (JWT) |
+| **Validation** | Joi |
+| **Hashing** | bcrypt (12 rounds) |
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| POST | `/register` | Create a new account |
-| POST | `/login` | Get your token |
-| GET | `/shipments` | View your shipments |
-| POST | `/shipments` | Create new shipment |
-| PATCH | `/shipments/:id/status` | Update status (Admin) |
+## Quick Start
 
-## 🚧 TODO List
-We have some big plans for future updates:
-- ✅ Improve database performance
-- 📧 Add automated email alerts
-- 🧪 Add unit tests for all routes
-- 🛡️ Add more robust validation
-- 📊 Dashboard frontend integration
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/kalviumcommunity/dead-code-society-rescue.git
+   cd dead-code-society-rescue
+   git checkout codebase-rescue
+   ```
 
----
-### 🛠 Author
-*Created with ❤️ by Senior Junior Developer*
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-##### 
-**Note**: Please check with the lead developer if you have issues with the database connection.
+3. **Set up environment variables:**
+   ```bash
+   cp .env.example .env
+   # Ensure DATABASE_URL and JWT_SECRET are correctly populated
+   ```
+
+4. **Run the application locally:**
+   ```bash
+   npm run dev
+   ```
+
+## Environment Variables
+
+| Name | Example | Required | Description |
+|---|---|---|---|
+| `PORT` | `3000` | No | Port on which the Express server runs (defaults to 3000) |
+| `DATABASE_URL` | `mongodb://localhost:27017/logitrack` | Yes | MongoDB connection string |
+| `JWT_SECRET` | `supersecretkey` | Yes | Secret key used for signing and verifying JWTs |
+
+## API Reference
+
+### Authentication
+| Method | Endpoint | Auth Required | Description |
+|---|---|---|---|
+| `POST` | `/api/auth/register` | No | Registers a new user. Returns user details. |
+| `POST` | `/api/auth/login` | No | Authenticates a user and returns a JWT. |
+
+### Users
+| Method | Endpoint | Auth Required | Description |
+|---|---|---|---|
+| `GET` | `/api/users/profile` | Yes | Returns the profile information of the authenticated user. |
+
+### Shipments
+| Method | Endpoint | Auth Required | Description |
+|---|---|---|---|
+| `GET` | `/api/shipments/` | Yes | Retrieves all shipments belonging to the authenticated user. |
+| `GET` | `/api/shipments/:id` | Yes | Retrieves a specific shipment by ID. Admin or owner only. |
+| `POST` | `/api/shipments/` | Yes | Creates a new shipment. |
+| `PATCH` | `/api/shipments/:id/status` | Yes | Updates a shipment's status. "Delivered" requires admin privileges. |
+| `DELETE` | `/api/shipments/:id` | Yes | Deletes a shipment. |
