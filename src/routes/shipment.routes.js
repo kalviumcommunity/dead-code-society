@@ -2,7 +2,10 @@ const express = require('express');
 const router = express.Router();
 const shipmentController = require('../controllers/shipment.controller');
 const validate = require('../middlewares/validation.middleware');
+const authMiddleware = require('../middlewares/auth.middleware');
 const { createShipmentSchema, updateStatusSchema } = require('../validators/shipment.validator');
+
+router.use(authMiddleware);
 
 router.get('/', shipmentController.getShipments);
 router.get('/:id', shipmentController.getShipment);
