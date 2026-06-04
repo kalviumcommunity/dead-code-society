@@ -13,6 +13,7 @@ var userSchema = new Schema({
         unique: true
     },
     password: {
+        // SMELL: [CRITICAL] Password stored as plaintext-equivalent. MD5 is fast and vulnerable to brute-force attacks.
         type: String, // using md5 for now, easy to test
         required: true
     },
